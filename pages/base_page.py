@@ -1,16 +1,13 @@
 from selenium.webdriver.support import expected_conditions
 from selenium.webdriver.support.wait import WebDriverWait
-from selenium.webdriver.common.by import By
 from selenium.webdriver.common.action_chains import ActionChains
 import allure
 
 from data import TIMEOUT
+from locators.base_page_locators import BasePageSamocatLocators
 
 
-class BasePageSamocat:
-
-    scooter_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoScooter')]"]
-    yandex_logo = [By.XPATH, "//a[contains(@class, 'Header_LogoYandex')]"]
+class BasePageSamocat(BasePageSamocatLocators):
 
     def __init__(self, driver):
         self.driver = driver
