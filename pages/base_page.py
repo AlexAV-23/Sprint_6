@@ -12,6 +12,14 @@ class BasePageSamocat(BasePageSamocatLocators):
     def __init__(self, driver):
         self.driver = driver
 
+    # переход на страницу по URL: единственное место в проекте с driver.get
+    def open_url(self, url):
+        self.driver.get(url)
+
+    # доступ к драйверу для переходов между страницами
+    def get_driver(self):
+        return self.driver
+
     def find(self, locator):
         return WebDriverWait(self.driver, TIMEOUT).until(
             expected_conditions.presence_of_element_located(locator),

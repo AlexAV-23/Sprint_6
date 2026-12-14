@@ -10,7 +10,7 @@ class HomePageSamocat(HomePageSamocatLocators, BasePageSamocat):
 
     @allure.step("Открываем главную страницу")
     def open(self):
-        self.driver.get(BASE_URL)
+        self.open_url(BASE_URL)
 
     @allure.step("Нажимаем на вопрос «{question_text}»")
     def click_faq_question(self, question_text):
@@ -20,7 +20,7 @@ class HomePageSamocat(HomePageSamocatLocators, BasePageSamocat):
     def get_faq_answer(self, question_text):
         return self.get_text(self.loc(self.faq_answer, question_text))
 
-    @allure.step("Нажимаем кнопку «Заказать»")
+    @allure.step("Нажимаем кнопку «Заказать» и переходим на первую форму заказа")
     def click_order_button(self, locator):
         self.click(locator)
-        return OrderPageSamocat(self.driver)    
+        return OrderPageSamocat(self.get_driver())    
