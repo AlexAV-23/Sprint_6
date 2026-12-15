@@ -10,7 +10,7 @@ from urls import BASE_URL, DZEN_PAGE
 class TestOrderFlow:
 
     @allure.description(
-        "Проверка полного позитивного флоу заказа самоката. " \
+        "Проверка позитивного сценария заказа самоката. " \
         "Тест параметризован парами «точка входа × набор данных»:" \
         " кнопка «Заказать» вверху страницы с набором 1 и кнопка внизу страницы с набором 2. " \
         "Сценарий общий, каждая точка входа проверяется один раз")
@@ -23,7 +23,7 @@ class TestOrderFlow:
         ],
         ids=["верхняя кнопка, набор 1", "нижняя кнопка, набор 2"],
     )
-    def test_order_positive_scenario(self, driver, order_button, order_data):
+    def test_order_positive_scenario_success(self, driver, order_button, order_data):
         home_page = HomePageSamocat(driver)
         home_page.open()
 
@@ -36,10 +36,27 @@ class TestOrderFlow:
 
         assert order_page.is_order_success_popup_visible()
 
-        # проверка flow через WebDriverWait
+    @allure.description(
+        "Проверка навигации сценария: после оформления заказа и перехода на страницу "
+        "статуса клик по логотипу «Самоката» возвращает на главную страницу")
+    @allure.severity(allure.severity_level.CRITICAL)
+    def test_scooter_logo_returns_to_home_success(self, order_created):
+        order_page = order_created[1]
+        order_page.view_order_status()
+        order_page.click_and_wait_url(order_page.scooter_logo, BASE_URL)
+
+        assert order_page.current_url_contains(BASE_URL)
+
+    @allure.description(
+        "Проверка навигации сценария: клик по логотипу Яндекса открывает "
+        "через редирект главную страницу Дзена в новом окне")
+    @allure.severity(allure.severity_level.CRITICAL)
+    def test_yandex_logo_opens_dzen_in_new_window_success(self, order_created):
+        home_page, order_page = order_created
+
         order_page.view_order_status()
         order_page.click_and_wait_url(order_page.scooter_logo, BASE_URL)
         home_page.click_and_switch_to_new_window(home_page.yandex_logo)
         home_page.wait_url_contains(DZEN_PAGE)
-        # окончание флоу: оказались на Дзене в новой вкладке
+
         assert home_page.current_url_contains(DZEN_PAGE)

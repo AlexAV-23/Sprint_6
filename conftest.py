@@ -2,6 +2,9 @@ import pytest
 import allure
 from selenium import webdriver
 
+from pages.home_page import HomePageSamocat
+from data import ORDER_DATA
+
 
 FIREFOX_BINARY = "/snap/firefox/current/usr/lib/firefox/firefox"
 
@@ -32,3 +35,19 @@ def pytest_runtest_makereport(item, call):
             attachment_type=allure.attachment_type.PNG,
         )
     return rep
+
+@pytest.fixture
+@allure.step("Шаг прохождения флоу заказа сценария")
+def order_created(driver):
+    """Оформленный заказ: попап «Заказ оформлен» уже на экране.
+
+    Общее состояние для атомарных проверок логотипов: каждый тест
+    начинает с одного и того же момента флоу."""
+    home_page = HomePageSamocat(driver)
+    home_page.open()
+    order_page = home_page.click_order_button(HomePageSamocat.order_button_header)
+    order_page.fill_first_form(ORDER_DATA[0])
+    order_page.click_next()
+    order_page.fill_second_form(ORDER_DATA[0])
+    order_page.click_order().confirm_order()
+    return home_page, order_page
